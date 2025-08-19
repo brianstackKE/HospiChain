@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedChain - Patient Record Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <nav class="top-nav">
+        <div class="nav-left">
+            <h1>MedChain</h1>
+        </div>
+        <div class="nav-center">
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" id="search-input" placeholder="Search patient records...">
+            </div>
+        </div>
+        <div class="nav-right">
+            <div id="wallet-status" class="wallet-status">
+                <div class="wallet-info">
+                    <span id="wallet-address" class="wallet-address">Not Connected</span>
+                    <span id="connected-account" class="connected-account">Not Connected</span>
+                    <span id="contract-address" class="contract-address">Not Connected</span>
+                    <span id="account-role" class="account-role">Not Connected</span>
+                </div>
+                <button id="connect-wallet" class="btn btn-primary connect-wallet">Connect Wallet</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        <!-- Action Bar -->
+        <div class="action-bar">
+            <div class="stats">
+                <div class="stat-item">
+                    <i class="fas fa-file-medical"></i>
+                    <span>Total Records: <strong id="total-records">0</strong></span>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-user-md"></i>
+                    <span>Active Doctors: <strong id="active-doctors">0</strong></span>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-users"></i>
+                    <span>Total Patients: <strong id="total-patients">0</strong></span>
+                </div>
+            </div>
+            <div class="actions">
+                <button class="btn btn-primary" id="add-record-btn">
+                    <i class="fas fa-plus"></i> Add New Record
+                </button>
+                <button class="btn btn-secondary" id="export-btn">
+                    <i class="fas fa-download"></i> Export Records
+                </button>
+            </div>
+        </div>
+
+        <!-- Records Section -->
+        <div class="records-container">
+            <div class="records-header">
+                <h2>Patient Records</h2>
+            </div>
+
+            <div class="records-grid" id="records-grid">
+                <!-- Records will be dynamically added here as cards -->
+            </div>
+
+            <div id="pagination" class="pagination"></div>
+        </div>
+
+        <!-- Recent Activity Sidebar -->
+        <aside class="activity-sidebar">
+            <h2>Recent Activity</h2>
+            <div class="activity-list" id="recent-activity-list">
+                <!-- Activity items will be dynamically added here -->
+            </div>
+        </aside>
+    </main>
+
+    <!-- Add/Edit Record Modal -->
+    <div id="record-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add New Record</h2>
+                <button class="modal-close" aria-label="Close modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="record-form" class="grid-form">
+                    <div class="form-group">
+                        <label for="patientId">Patient ID</label>
+                        <input type="text" id="patientId" name="patientId" required placeholder="Enter patient ID" />
+                    </div>
+                    <div class="form-group">
+                        <label for="patientName">Patient Name</label>
+                        <input type="text" id="patientName" name="patientName" required placeholder="Enter patient name" />
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="diagnosis">Diagnosis</label>
+                        <textarea id="diagnosis" name="diagnosis" rows="3" required placeholder="Enter diagnosis details"></textarea>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="treatment">Treatment</label>
+                        <textarea id="treatment" name="treatment" rows="3" required placeholder="Enter treatment details"></textarea>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="medications">Medications</label>
+                        <textarea id="medications" name="medications" rows="2" placeholder="Enter prescribed medications"></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary modal-close">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Record</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast">
+        <div class="toast-content">
+            <i class="fas fa-info-circle"></i>
+            <span id="toast-message"></span>
+        </div>
+    </div>
+
+    <div id="toastMessage" style="display:none; position:fixed; bottom:20px; right:20px; background:#f44336; color:white; padding:16px; border-radius:4px; z-index:1000;"></div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/web3@1.5.2/dist/web3.min.js"></script>
+    <script src="/frontend/js/config.js"></script>
+    <script type="module">
+        import Web3Handler from '/frontend/js/web3.js';
+        import { initializeApp } from '/frontend/js/app.js';
+        
+        // Initialize the application
+        const web3Handler = new Web3Handler();
+        
+        // Initialize Web3 and set up event listeners
+        (async () => {
+            await web3Handler.initialize();
+            const connectWalletBtn = document.getElementById('connect-wallet');
+            if (connectWalletBtn) {
+                connectWalletBtn.addEventListener('click', async () => {
+                    if (web3Handler.isConnected) {
+                        // Disconnect logic
+                        web3Handler.handleDisconnect();
+                        connectWalletBtn.textContent = 'Connect Wallet';
+                        connectWalletBtn.classList.remove('btn-danger');
+                        connectWalletBtn.classList.add('btn-primary');
+                    } else {
+                        // Connect logic
+                        const connected = await web3Handler.connectWallet();
+                        if (connected) {
+                            connectWalletBtn.textContent = 'Disconnect';
+                            connectWalletBtn.classList.remove('btn-primary');
+                            connectWalletBtn.classList.add('btn-danger');
+                        }
+                    }
+                });
+            }
+            
+            // Initialize the rest of the application
+            initializeApp(web3Handler);
+        })();
+    </script>
+</body>
+</html> 

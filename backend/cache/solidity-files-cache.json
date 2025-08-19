@@ -1,0 +1,40 @@
+{
+  "_format": "hh-sol-cache-2",
+  "files": {
+    "C:\\Users\\PC\\Documents\\React JS projects\\MedChain\\backend\\contracts\\PatientRecordContract.sol": {
+      "lastModificationDate": 1748540524605,
+      "contentHash": "10f36b4deb165e3004522207e7a9a351",
+      "sourceName": "contracts/PatientRecordContract.sol",
+      "solcConfig": {
+        "version": "0.8.19",
+        "settings": {
+          "optimizer": {
+            "enabled": false,
+            "runs": 200
+          },
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [
+        "^0.8.19"
+      ],
+      "artifacts": [
+        "PatientRecordContract"
+      ]
+    }
+  }
+}
